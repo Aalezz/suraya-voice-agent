@@ -16,6 +16,19 @@ RECORD_SECONDS = 6
 SAMPLE_RATE = 16000
 
 
+def has_microphone() -> bool:
+    import pyaudio
+
+    audio = pyaudio.PyAudio()
+    try:
+        audio.get_default_input_device_info()
+        return True
+    except OSError:
+        return False
+    finally:
+        audio.terminate()
+
+
 class AudioListener:
     def __init__(self):
         self.model = None
@@ -25,12 +38,16 @@ class AudioListener:
     def _try_load_whisper(self):
         try:
             from faster_whisper import WhisperModel
+
+            if not has_microphone():
+                logger.warning("No microphone found. Using text input fallback.")
+                return
             model_size = os.getenv("WHISPER_MODEL", "base")
             self.model = WhisperModel(model_size, device="cpu", compute_type="int8")
             self.use_whisper = True
             logger.info(f"Whisper model '{model_size}' loaded.")
-        except ImportError:
-            logger.warning("faster-whisper not installed. Using text input fallback.")
+        except ImportError as e:
+            logger.warning(f"{e.name} is not installed. Using text input fallback.")
         except Exception as e:
             logger.warning(f"Whisper load failed: {e}. Using text input fallback.")
 
@@ -77,18 +94,24 @@ class AudioListener:
                 wf.writeframes(b"".join(frames))
                 wf.close()
 
-            segments, _ = self.model.transcribe(tmp_path, beam_size=5)
-            text = " ".join([seg.text for seg in segments]).strip()
-            os.unlink(tmp_path)
-            return text
+            try:
+                return self.transcribe(tmp_path)
+            finally:
+                os.unlink(tmp_path)
 
         except Exception as e:
             logger.error(f"Recording/transcription error: {e}")
             return ""
+
+    def transcribe(self, path: str) -> str:
+        segments, _ = self.model.transcribe(path, beam_size=5)
+        return " ".join(segment.text.strip() for segment in segments)
 
     async def _text_fallback(self) -> str:
         loop = asyncio.get_event_loop()
         sys.stdout.write("  >> Type your message: ")
         sys.stdout.flush()
         text = await loop.run_in_executor(None, sys.stdin.readline)
+        if not text:
+            raise EOFError
         return text.strip()

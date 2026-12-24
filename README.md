@@ -14,7 +14,8 @@ A Python-based voice AI agent that **listens, thinks, and speaks**, in Arabic an
 | 🔊 Expressive TTS | Speaks with **emotional tone** using ElevenLabs |
 | 💾 Memory | **Remembers past conversations** across sessions |
 | ⚡ Streaming | Replies are printed as they are written, then spoken |
-| 🛟 Fallbacks | Works without hardware (keyboard + print mode for dev) |
+| 🛟 Fallbacks | Without a microphone or speech keys, you type and it prints |
+| 🆓 Free mode | Runs with a local model through Ollama, with no API key |
 
 ---
 
@@ -71,13 +72,18 @@ cp .env.example .env
 python main.py
 ```
 
+### Or run it free, without an API key
+
+- **In Colab:** [open the notebook](https://colab.research.google.com/github/Aalezz/suraya-voice-agent/blob/main/colab.ipynb). It uses typed messages, because Colab has no microphone.
+- **On your computer:** install [Ollama](https://ollama.com/download), run `ollama pull gemma3:12b`, and use the three lines marked in `.env.example`.
+
 ---
 
 ## 🔑 API Keys
 
 | Key | Where to get it | Required? |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) | ✅ Yes |
+| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) | ✅ Yes, unless you use a local model |
 | `ELEVENLABS_API_KEY` | [elevenlabs.io](https://elevenlabs.io) | ⭐ Recommended |
 | `PORCUPINE_ACCESS_KEY` | [picovoice.ai](https://picovoice.ai) | Optional |
 
@@ -85,7 +91,7 @@ python main.py
 
 ## 🧪 Dev Mode (No Hardware Needed)
 
-If you don't have a microphone or API keys set up, the agent **automatically falls back** to:
+If you don't have a microphone or speech keys set up, the agent **automatically falls back** to:
 - ⌨️ **Keyboard input** instead of microphone
 - 🖨️ **Print output** instead of audio playback
 - ↩️ **Enter key** to simulate wake word
@@ -123,7 +129,7 @@ MemoryManager().clear()
 ## ✅ Tests
 
 ```bash
-pip install anthropic pytest && pytest
+pip install anthropic python-dotenv pytest && pytest
 ```
 
 They need no microphone and no API key.

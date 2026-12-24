@@ -1,4 +1,6 @@
 import asyncio
+import io
+import sys
 
 import pytest
 
@@ -75,6 +77,22 @@ def test_failed_reply_is_apologised_for_and_not_remembered():
 ])
 def test_emotion(text, emotion):
     assert LLMClient.detect_emotion(None, text) == emotion
+
+
+def test_keyboard_mode_runs_a_conversation_and_stops_when_the_input_ends(monkeypatch, capsys):
+    """The real loop with typed input, as on a computer with no microphone and no extra keys."""
+    for name in ("PORCUPINE_ACCESS_KEY", "ELEVENLABS_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setitem(sys.modules, "pyaudio", None)
+    monkeypatch.setitem(sys.modules, "pyttsx3", None)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setattr("sys.stdin", io.StringIO("\nhello\n\nbye\n"))
+    agent = SurayaAgent()
+    agent.llm = Script([], ["Hi there", "Goodbye"])
+    with pytest.raises(EOFError):
+        asyncio.run(agent.start())
+    assert [t["suraya"].strip() for t in agent.memory.turns] == ["Hi there", "Goodbye"]
+    assert "Goodbye" in capsys.readouterr().out
 
 
 def test_elevenlabs_call_matches_the_installed_sdk(monkeypatch):

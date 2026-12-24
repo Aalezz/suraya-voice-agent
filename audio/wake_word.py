@@ -44,7 +44,8 @@ class WakeWordDetector:
         loop = asyncio.get_event_loop()
         sys.stdout.write("\n  >> Press ENTER to wake Suraya...\n")
         sys.stdout.flush()
-        await loop.run_in_executor(None, sys.stdin.readline)
+        if not await loop.run_in_executor(None, sys.stdin.readline):
+            raise EOFError
         return True
 
     async def _porcupine_listen(self) -> bool:
@@ -71,8 +72,9 @@ class WakeWordDetector:
             pa.terminate()
             return True
         except Exception as e:
-            logger.error(f"Porcupine listening error: {e}")
-            return False
+            logger.error(f"Porcupine listening error: {e}. Using keyboard fallback.")
+            self.use_porcupine = False
+            return await self._keyboard_fallback()
 
     def __del__(self):
         if self.porcupine:
