@@ -5,6 +5,7 @@ import sys
 import pytest
 
 import memory.memory_manager as memory_module
+from audio.listener import AudioListener
 from audio.speaker import AudioSpeaker
 from core.agent import SurayaAgent
 from core.llm import LLMClient
@@ -118,6 +119,33 @@ def test_keyboard_mode_runs_a_conversation_and_stops_when_the_input_ends(monkeyp
         asyncio.run(agent.start())
     assert [t["suraya"].strip() for t in agent.memory.turns] == ["Hi there", "Goodbye"]
     assert "Goodbye" in capsys.readouterr().out
+
+
+def test_recorded_sound_reaches_whisper_as_samples(monkeypatch):
+    numpy = pytest.importorskip("numpy")
+    block = numpy.full(1024, 16384, dtype=numpy.int16).tobytes()
+
+    class Microphone:
+        def open(self, **options):
+            assert (options["rate"], options["channels"]) == (16000, 1)
+            return self
+
+        def read(self, count, exception_on_overflow):
+            return block
+
+        def stop_stream(self): ...
+        def close(self): ...
+        def terminate(self): ...
+
+    class Whisper:
+        def transcribe(self, waves, beam_size):
+            assert waves.dtype == numpy.float32 and len(waves) == 93 * 1024 and waves[0] == 0.5
+            return [type("Segment", (), {"text": text}) for text in (" Hello", " there.")], None
+
+    monkeypatch.setitem(sys.modules, "pyaudio", type("PyAudio", (), {"PyAudio": Microphone, "paInt16": 8}))
+    listener = AudioListener.__new__(AudioListener)
+    listener.use_whisper, listener.model = True, Whisper()
+    assert asyncio.run(listener.listen()) == "Hello there."
 
 
 def test_elevenlabs_call_matches_the_installed_sdk(monkeypatch):
