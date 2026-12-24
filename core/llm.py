@@ -1,6 +1,7 @@
 """Streams Claude's replies and picks the tone they are spoken in."""
 
 import os
+import re
 from typing import AsyncGenerator
 
 from anthropic import AsyncAnthropic
@@ -39,8 +40,12 @@ class LLMClient:
     async def stream_response(self, user_input: str, history: list[dict] | None = None) -> AsyncGenerator[str, None]:
         """Yield the reply as Claude writes it. `history` holds earlier turns as Claude messages."""
         messages = [*(history or []), {"role": "user", "content": user_input}]
+        system = SYSTEM_PROMPT
+        if re.search(r"[\u0621-\u064A]", user_input):
+            # Small local models otherwise stay in English when the earlier turns were English.
+            system += "\n\nThe user's last message is in Arabic. Reply in Arabic."
         async with self.client.messages.stream(
-            model=self.model, max_tokens=300, system=SYSTEM_PROMPT, messages=messages
+            model=self.model, max_tokens=300, system=system, messages=messages
         ) as stream:
             async for text in stream.text_stream:
                 yield text

@@ -72,6 +72,31 @@ def test_failed_reply_is_apologised_for_and_not_remembered():
     assert MemoryManager().get_messages() == []
 
 
+def test_arabic_is_asked_for_after_an_arabic_message(monkeypatch):
+    calls = []
+
+    class Stream:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *error):
+            return False
+
+        @property
+        async def text_stream(self):
+            yield "ok"
+
+    messages = type("Messages", (), {"stream": lambda self, **options: calls.append(options) or Stream()})()
+    llm = LLMClient(type("Client", (), {"messages": messages})())
+
+    async def talk():
+        for text in ("Hello", "كيف حالك؟"):
+            assert [chunk async for chunk in llm.stream_response(text)] == ["ok"]
+
+    asyncio.run(talk())
+    assert ["Reply in Arabic" in call["system"] for call in calls] == [False, True]
+
+
 @pytest.mark.parametrize("text, emotion", [
     ("Unfortunately it rained", "sad"), ("هذا رائع", "excited"), ("It is noon", "friendly"),
 ])
