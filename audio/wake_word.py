@@ -24,7 +24,9 @@ class WakeWordDetector:
             if not access_key:
                 logger.warning("PORCUPINE_ACCESS_KEY not set. Using keyboard fallback.")
                 return
-            self.porcupine = pvporcupine.create(access_key=access_key, keywords=["hey siri"])
+            custom = os.getenv("WAKE_WORD_FILE")  # a "Hey Suraya" .ppn file trained at console.picovoice.ai
+            options = {"keyword_paths": [custom]} if custom else {"keywords": [os.getenv("WAKE_WORD", "jarvis")]}
+            self.porcupine = pvporcupine.create(access_key=access_key, **options)
             self.use_porcupine = True
             logger.info("Porcupine wake word engine initialized.")
         except ImportError:

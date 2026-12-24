@@ -1,6 +1,6 @@
 # 🎙️ Suraya AI — Voice Agent
 
-A Python-based voice AI agent that **listens, thinks, and speaks** with emotional intelligence. Built for the Suraya AI platform.
+A Python-based voice AI agent that **listens, thinks, and speaks**, in Arabic and English. Built for the Suraya AI platform.
 
 ---
 
@@ -8,12 +8,12 @@ A Python-based voice AI agent that **listens, thinks, and speaks** with emotiona
 
 | Feature | Description |
 |---|---|
-| 🔔 Wake Word | Activates on **"Hey Suraya"** using Picovoice Porcupine |
-| 🎤 Speech-to-Text | Real-time transcription with **faster-whisper** |
+| 🔔 Wake Word | Picovoice Porcupine. "Jarvis" by default; **"Hey Suraya"** with a custom keyword file (`WAKE_WORD_FILE`) |
+| 🎤 Speech-to-Text | Records six seconds, then transcribes locally with **faster-whisper** |
 | 🧠 LLM Brain | Powered by **Claude (claude-sonnet)** via streaming |
 | 🔊 Expressive TTS | Speaks with **emotional tone** using ElevenLabs |
 | 💾 Memory | **Remembers past conversations** across sessions |
-| ⚡ Streaming | Responses stream in real-time — no lag |
+| ⚡ Streaming | Replies are printed as they are written, then spoken |
 | 🛟 Fallbacks | Works without hardware (keyboard + print mode for dev) |
 
 ---
@@ -45,7 +45,7 @@ suraya-voice-agent/
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/yourusername/suraya-voice-agent.git
+git clone https://github.com/Aalezz/suraya-voice-agent.git
 cd suraya-voice-agent
 ```
 
@@ -96,7 +96,7 @@ This makes it easy to test the full pipeline without any hardware.
 
 ## 🎭 Emotion System
 
-Suraya detects emotional tone from its own responses and adjusts the voice:
+Simple word rules (English and Arabic) pick the tone of voice from the reply:
 
 | Emotion | Trigger words | TTS Effect |
 |---|---|---|
@@ -110,7 +110,7 @@ Suraya detects emotional tone from its own responses and adjusts the voice:
 
 ## 🧠 Memory System
 
-Conversations are saved to `memory/memory_store.json` and automatically loaded on startup. The last **10 turns** are injected into each LLM prompt as context.
+Conversations are saved to `memory/memory_store.json` and automatically loaded on startup. The last **10 turns** are sent to Claude as earlier messages.
 
 To clear memory:
 ```python
@@ -120,11 +120,20 @@ MemoryManager().clear()
 
 ---
 
+## ✅ Tests
+
+```bash
+pip install anthropic pytest && pytest
+```
+
+They need no microphone and no API key.
+
+---
+
 ## 🛣️ Roadmap
 
-- [ ] Custom "Hey Suraya" wake word model (Porcupine custom keyword)
+- [ ] Ship a trained "Hey Suraya" keyword file
 - [ ] Web dashboard to view memory + transcripts
-- [ ] Multi-language support
 - [ ] Real-time voice activity detection (VAD) for smarter recording
 - [ ] Tool use: web search, calendar, reminders
 
