@@ -1,7 +1,7 @@
 # Suraya AI — Python Dependencies
 
 # Core LLM
-anthropic>=0.25.0
+anthropic>=2.25
 
 # Speech-to-Text
 faster-whisper>=1.0.0
@@ -10,14 +10,13 @@ faster-whisper>=1.0.0
 pvporcupine>=3.0.0
 
 # Text-to-Speech (primary — needs ELEVENLABS_API_KEY)
-elevenlabs>=1.0.0
+elevenlabs>=2.0
 
 # Text-to-Speech (offline fallback)
 pyttsx3>=2.90
 
 # Audio I/O
 pyaudio>=0.2.14
-sounddevice>=0.4.6
 
 # Utilities
 python-dotenv>=1.0.0

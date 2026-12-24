@@ -25,7 +25,7 @@ class MemoryManager:
         """Load memory from disk."""
         if os.path.exists(MEMORY_FILE):
             try:
-                with open(MEMORY_FILE, "r") as f:
+                with open(MEMORY_FILE, encoding="utf-8") as f:
                     data = json.load(f)
                     self.turns = data.get("turns", [])
                 logger.info(f"Loaded {len(self.turns)} memory turns from disk.")
@@ -38,8 +38,8 @@ class MemoryManager:
     def _save(self):
         """Save memory to disk."""
         try:
-            with open(MEMORY_FILE, "w") as f:
-                json.dump({"turns": self.turns[-MAX_STORED_TURNS:]}, f, indent=2)
+            with open(MEMORY_FILE, "w", encoding="utf-8") as f:
+                json.dump({"turns": self.turns[-MAX_STORED_TURNS:]}, f, indent=2, ensure_ascii=False)
         except Exception as e:
             logger.error(f"Could not save memory: {e}")
 
@@ -53,22 +53,13 @@ class MemoryManager:
         self._save()
         logger.info("Turn saved to memory.")
 
-    def get_context(self) -> str:
-        """
-        Build a context string from recent turns to inject into LLM prompt.
-        Returns empty string if no history.
-        """
-        recent = self.turns[-MAX_TURNS_IN_CONTEXT:]
-        if not recent:
-            return ""
-
-        lines = []
-        for turn in recent:
-            ts = turn.get("timestamp", "")[:10]  # date only
-            lines.append(f"[{ts}] User: {turn['user']}")
-            lines.append(f"[{ts}] Suraya: {turn['suraya']}")
-
-        return "\n".join(lines)
+    def get_messages(self) -> list[dict]:
+        """Return the most recent turns as Claude messages."""
+        messages = []
+        for turn in self.turns[-MAX_TURNS_IN_CONTEXT:]:
+            messages.append({"role": "user", "content": turn["user"]})
+            messages.append({"role": "assistant", "content": turn["suraya"]})
+        return messages
 
     def clear(self):
         """Clear all memory."""
