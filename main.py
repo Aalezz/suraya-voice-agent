@@ -18,7 +18,7 @@ logger = get_logger(__name__)
 async def main():
     print("=" * 50)
     print("  🎙️  SURAYA AI — Voice Agent")
-    print("  Say 'Hey Suraya' to wake me up")
+    print("  Say the wake word to wake me up")
     print("  Press Ctrl+C to exit")
     print("=" * 50)
 

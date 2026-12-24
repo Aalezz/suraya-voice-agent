@@ -88,18 +88,19 @@ class AudioSpeaker:
 
     def _speak_elevenlabs_sync(self, text: str, emotion: str):
         try:
-            from elevenlabs import VoiceSettings, play
+            from elevenlabs import VoiceSettings
+            from elevenlabs.play import play
             settings = EMOTION_SETTINGS.get(emotion, EMOTION_SETTINGS["neutral"])
-            audio = self.elevenlabs_client.generate(
+            audio = self.elevenlabs_client.text_to_speech.convert(
+                voice_id=self.voice_id,
                 text=text,
-                voice=self.voice_id,
+                model_id="eleven_multilingual_v2",
                 voice_settings=VoiceSettings(
                     stability=settings["stability"],
                     similarity_boost=settings["similarity_boost"],
                     style=settings["style"],
                     use_speaker_boost=True,
                 ),
-                model="eleven_multilingual_v2",
             )
             play(audio)
         except Exception as e:

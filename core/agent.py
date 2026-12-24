@@ -3,8 +3,6 @@ Suraya AI — Core Agent
 Orchestrates wake word, STT, LLM, TTS pipeline
 """
 
-import asyncio
-import time
 from audio.listener import AudioListener
 from audio.speaker import AudioSpeaker
 from audio.wake_word import WakeWordDetector
@@ -30,7 +28,7 @@ class SurayaAgent:
 
         while True:
             # 1. Wait for wake word
-            print("\n😴 Waiting for wake word 'Hey Suraya'...")
+            print("\n😴 Waiting for the wake word...")
             detected = await self.wake_word.wait_for_wake_word()
 
             if not detected:
@@ -50,14 +48,20 @@ class SurayaAgent:
             print(f"👤 You said: {user_text}")
 
             # 3. Retrieve memory context
-            memory_context = self.memory.get_context()
+            history = self.memory.get_messages()
 
             # 4. Get LLM response (streaming)
             print("🤖 Suraya is thinking...")
             full_response = ""
-            async for chunk in self.llm.stream_response(user_text, memory_context):
-                full_response += chunk
-                print(chunk, end="", flush=True)
+            try:
+                async for chunk in self.llm.stream_response(user_text, history):
+                    full_response += chunk
+                    print(chunk, end="", flush=True)
+            except Exception as e:
+                # Do not save the failed turn: it would be sent back as part of the conversation.
+                logger.error(f"LLM error: {e}")
+                await self.speaker.speak("Sorry, I had trouble thinking of a response. Please try again.", emotion="sad")
+                continue
 
             print()  # newline after streamed response
 
