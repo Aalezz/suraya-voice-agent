@@ -9,7 +9,7 @@ A Python-based voice AI agent that **listens, thinks, and speaks**, in Arabic an
 | Feature | Description |
 |---|---|
 | 🔔 Wake Word | Picovoice Porcupine. "Jarvis" by default; **"Hey Suraya"** with a custom keyword file (`WAKE_WORD_FILE`) |
-| 🎤 Speech-to-Text | Records six seconds, then transcribes locally with **faster-whisper** |
+| 🎤 Speech-to-Text | Records six seconds, then transcribes locally with **faster-whisper**. For Arabic, set `WHISPER_MODEL=turbo` |
 | 🧠 LLM Brain | Powered by **Claude (claude-sonnet)** via streaming |
 | 🔊 Expressive TTS | Speaks with **emotional tone** using ElevenLabs |
 | 💾 Memory | **Remembers past conversations** across sessions |
