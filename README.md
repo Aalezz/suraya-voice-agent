@@ -1,4 +1,4 @@
-# 🎙️ Suraya AI — Voice Agent
+# 🎙️ Surayai AI — Voice Agent
 
 A Python-based voice AI agent that **listens, thinks, and speaks**, in Arabic and English. Built for the Suraya AI platform.
 
